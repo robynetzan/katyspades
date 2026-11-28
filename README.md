@@ -1,6 +1,6 @@
 
 
-<img align="left" src="resources.override/png/splash_icon.png"> <b>KatySpades</b>
+<img align="left" src="resources.override/png/splashicon.png"> <b>KatySpades</b>
 ---------------
 
 KatySpades is a fork of [BetterSpades](https://github.com/xtreme8000/BetterSpades) with some various bits and bobs features made by katy_star_xo.
