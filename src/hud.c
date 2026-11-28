@@ -2981,6 +2981,28 @@ static void hud_settings_render(mu_Context* ctx, float scalex, float scaley) {
 		if(mu_header_ex(ctx, "All settings", MU_OPT_EXPANDED)) {
 			int width = mu_get_current_container(ctx)->body.w;
 
+			mu_layout_row(ctx, 3, (int[]) {0.65F * width, -0.05F * width, -1}, 0);
+			mu_layout_next(ctx);
+
+			mu_Color old_button = ctx->style->colors[MU_COLOR_BUTTON];
+			mu_Color old_hover = ctx->style->colors[MU_COLOR_BUTTONHOVER];
+			mu_Color old_focus = ctx->style->colors[MU_COLOR_BUTTONFOCUS];
+
+			ctx->style->colors[MU_COLOR_BUTTON] = mu_color(40, 160, 60, 255);
+			ctx->style->colors[MU_COLOR_BUTTONHOVER] = mu_color(50, 190, 70, 255);
+			ctx->style->colors[MU_COLOR_BUTTONFOCUS] = mu_color(60, 210, 80, 255);
+
+			if(mu_button(ctx, "Apply changes")) {
+				memcpy(&settings, &settings_tmp, sizeof(struct RENDER_OPTIONS));
+				window_fromsettings();
+				sound_volume(settings.volume / 10.0F);
+				config_save();
+			}
+
+			ctx->style->colors[MU_COLOR_BUTTON] = old_button;
+			ctx->style->colors[MU_COLOR_BUTTONHOVER] = old_hover;
+			ctx->style->colors[MU_COLOR_BUTTONFOCUS] = old_focus;
+
 			for(int k = 0; k < list_size(&config_settings); k++) {
 				struct config_setting* a = list_get(&config_settings, k);
 
@@ -3031,16 +3053,6 @@ static void hud_settings_render(mu_Context* ctx, float scalex, float scaley) {
 				} else {
 					mu_layout_next(ctx);
 				}
-			}
-
-			mu_layout_row(ctx, 3, (int[]) {0.65F * width, -0.05F * width, -1}, 0);
-			mu_layout_next(ctx);
-
-			if(mu_button(ctx, "Apply changes")) {
-				memcpy(&settings, &settings_tmp, sizeof(struct RENDER_OPTIONS));
-				window_fromsettings();
-				sound_volume(settings.volume / 10.0F);
-				config_save();
 			}
 		}
 
