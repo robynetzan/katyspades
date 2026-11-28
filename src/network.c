@@ -625,9 +625,12 @@ void read_PacketKillAction(void* data, int len) {
 			case KILLTYPE_TEAMCHANGE: sprintf(m, "%c%s%c changed teams", color_dead, players[p->player_id].name, color_kill); break;
 			case KILLTYPE_CLASSCHANGE: sprintf(m, "%c%s%c changed weapons", color_dead, players[p->player_id].name, color_kill); break;
 		}
-		if(p->killer_id == local_player_id || p->player_id == local_player_id) {
-			chat_add(1, 0x0000FF, m);
-		} else {
+        if(p->killer_id == local_player_id || p->player_id == local_player_id) {
+            chat_add(1, 0x0000FF, m);
+            if (p->player_id != local_player_id) {
+                sound_create(SOUND_LOCAL, &sound_player_killed_enemy, 0.0F, 0.0F, 0.0F);
+            }
+        } else {
 			switch(players[p->killer_id].team) {
 				case TEAM_1:
 					chat_add(1, rgb(gamestate.team_1.red, gamestate.team_1.green, gamestate.team_1.blue), m);
