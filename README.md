@@ -7,6 +7,9 @@ KatySpades is a fork of [BetterSpades](https://github.com/xtreme8000/BetterSpade
 
 ## What's different
 - Plays a ding sound when you kill someone!
+- Server messages are green!
+- The apply changes button in settings is at the top and is also green!
+- Added zone information for Babel under the minimap (red base, red tower, etc.)
 
 ## Building 
 
