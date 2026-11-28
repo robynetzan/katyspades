@@ -2995,7 +2995,7 @@ static void hud_settings_render(mu_Context* ctx, float scalex, float scaley) {
 			if(mu_button(ctx, "Apply changes")) {
 				memcpy(&settings, &settings_tmp, sizeof(struct RENDER_OPTIONS));
 				window_fromsettings();
-				sound_volume(settings.volume / 10.0F);
+				sound_volume(settings.volume / 10.0F); 
 				config_save();
 			}
 
