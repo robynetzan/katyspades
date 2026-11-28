@@ -146,7 +146,8 @@ void read_PacketChatMessage(void* data, int len) {
 				strncpy(network_custom_reason, p->message, 16);
 				return; // dont add message to chat
 			}
-			m[0] = 0;
+			m[1] = '\0';
+			m[0] = '\5';
 			break;
 		case CHAT_ALL:
 		case CHAT_TEAM:
@@ -158,10 +159,11 @@ void read_PacketChatMessage(void* data, int len) {
 				if(p->chat_type == CHAT_ALL) {
 					sprintf(m, "[Global] %c%s\6: ", color, n);
 				} else {
-					sprintf(m, "%c%s\6: ", color, n);
+					sprintf(m, "[Team] %c%s\6: ", color, n);
 				}
 			} else {
-				m[0] = 0;
+				m[1] = '\0';
+				m[0] = '\5';
 			}
 			break;
 	}
