@@ -1,5 +1,6 @@
 Thumbs.db
 Desktop.ini
+*.lnk
 /nongithub
 /dist
 /build
