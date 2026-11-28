@@ -1382,7 +1382,33 @@ static void hud_ingame_render(mu_Context* ctx, float scalex, float scalef) {
 					default: glColor3ub(150, 150, 150);
 				}
 				font_select(FONT_FANTASY);
-				hud_font_render_centered(settings.window_width - 77 * scalef, 454 * scalef, 30.F, sector_str, 1.F);
+				hud_font_render_centered(settings.window_width - 77 * scalef, 454 * scalef, 30.F, sector_str, 1.F); // draw coordinates below minimap
+
+				// zone code
+				char zone[64];
+
+				if (camera_x >= 206.F && camera_z >= 240.F && camera_x <= 306.F && camera_z <= 272.F && camera_y >= 63.F) {
+					snprintf(zone, sizeof(zone), "Heaven");
+				} else if (camera_x >= 128.F && camera_z >= 240.F && camera_x <= 211.F && camera_z <= 272.F) {
+				    snprintf(zone, sizeof(zone), "%s Tower", gamestate.team_1.name);
+				} else if (camera_x >= 301.F && camera_z >= 240.F && camera_x <= 384.F && camera_z <= 272.F) {
+				    snprintf(zone, sizeof(zone), "%s Tower", gamestate.team_2.name);
+				} else if (camera_x < 224.F) {
+				    snprintf(zone, sizeof(zone), "%s Base", gamestate.team_1.name);
+				} else if (camera_x > 288.F) {
+				    snprintf(zone, sizeof(zone), "%s Base", gamestate.team_2.name);
+				} else {
+				    snprintf(zone, sizeof(zone), "No Man's Land");
+				}
+
+				hud_font_render_centered(settings.window_width - 77 * scalef, (454-20) * scalef, 18.F, zone, 1.F);
+
+				/*
+				char coords[64];
+				snprintf(coords, sizeof(coords), "(%.1f, %.1f, %.1f)", camera_x, camera_y, camera_z);
+				hud_font_render_centered(settings.window_width - 77 * scalef, (454-40) * scalef, 18.F, coords, 1.F);
+				*/
+
 				font_select(FONT_FIXEDSYS);
 
 				glColor3ub(0, 0, 0);
