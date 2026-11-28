@@ -3,7 +3,7 @@
 <img align="left" src="resources.override/png/splashicon.png"> <b>KatySpades</b>
 ---------------
 
-KatySpades is a fork of [BetterSpades](https://github.com/xtreme8000/BetterSpades) with some various bits and bobs features made by katy_star_xo.
+KatySpades is a fork of [ButterSpades](https://github.com/utf-4096/butterspades) with some various bits and bobs features made by katy_star_xo.
 
 ## What's different
 - Plays a ding sound when you kill someone!
