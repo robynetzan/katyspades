@@ -1384,24 +1384,27 @@ static void hud_ingame_render(mu_Context* ctx, float scalex, float scalef) {
 				font_select(FONT_FANTASY);
 				hud_font_render_centered(settings.window_width - 77 * scalef, 454 * scalef, 30.F, sector_str, 1.F); // draw coordinates below minimap
 
-				// zone code
-				char zone[64];
+				const char* n = network_get_server_name();
 
-				if (camera_x >= 206.F && camera_z >= 240.F && camera_x <= 306.F && camera_z <= 272.F && camera_y >= 63.F) {
-					snprintf(zone, sizeof(zone), "Heaven");
-				} else if (camera_x >= 128.F && camera_z >= 240.F && camera_x <= 211.F && camera_z <= 272.F) {
-				    snprintf(zone, sizeof(zone), "%s Tower", gamestate.team_1.name);
-				} else if (camera_x >= 301.F && camera_z >= 240.F && camera_x <= 384.F && camera_z <= 272.F) {
-				    snprintf(zone, sizeof(zone), "%s Tower", gamestate.team_2.name);
-				} else if (camera_x < 224.F) {
-				    snprintf(zone, sizeof(zone), "%s Base", gamestate.team_1.name);
-				} else if (camera_x > 288.F) {
-				    snprintf(zone, sizeof(zone), "%s Base", gamestate.team_2.name);
-				} else {
-				    snprintf(zone, sizeof(zone), "No Man's Land");
+				if (n && strcmp(n, "aloha.pk tower of babel") == 0) {
+					char zone[64];
+
+					if (camera_x >= 206.F && camera_z >= 240.F && camera_x <= 306.F && camera_z <= 272.F && camera_y >= 63.F) {
+						snprintf(zone, sizeof(zone), "Heaven");
+					} else if (camera_x >= 128.F && camera_z >= 240.F && camera_x <= 211.F && camera_z <= 272.F) {
+					    snprintf(zone, sizeof(zone), "%s Tower", gamestate.team_1.name);
+					} else if (camera_x >= 301.F && camera_z >= 240.F && camera_x <= 384.F && camera_z <= 272.F) {
+					    snprintf(zone, sizeof(zone), "%s Tower", gamestate.team_2.name);
+					} else if (camera_x < 224.F) {
+					    snprintf(zone, sizeof(zone), "%s Base", gamestate.team_1.name);
+					} else if (camera_x > 288.F) {
+					    snprintf(zone, sizeof(zone), "%s Base", gamestate.team_2.name);
+					} else {
+					    snprintf(zone, sizeof(zone), "No Man's Land");
+					}
+
+					hud_font_render_centered(settings.window_width - 77 * scalef, (454-20) * scalef, 18.F, zone, 1.F);
 				}
-
-				hud_font_render_centered(settings.window_width - 77 * scalef, (454-20) * scalef, 18.F, zone, 1.F);
 
 				/*
 				char coords[64];
@@ -2493,6 +2496,7 @@ static void hud_serverlist_pingupdate(void* e, float time_delta, char* aos) {
 
 static void server_c(char* address, char* name) {
 	chat_clear(0);
+	network_set_server_name(name);
 
 	if(file_exists(address)) {
 		void* data = file_load(address);

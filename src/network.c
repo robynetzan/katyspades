@@ -1178,6 +1178,24 @@ int network_status() {
 	return network_connected;
 }
 
+static char network_server_name[64] = {0};
+
+void network_set_server_name(const char* name) {
+	if(name) {
+		strncpy(network_server_name, name, sizeof(network_server_name) - 1);
+		network_server_name[sizeof(network_server_name) - 1] = '\0';
+	} else {
+		network_server_name[0] = '\0';
+	}
+}
+
+// returns NULL if not connected or the name is unknown (e.g. direct aos:// connect)
+const char* network_get_server_name(void) {
+	if(!network_connected || network_server_name[0] == '\0')
+		return NULL;
+	return network_server_name;
+}
+
 void network_init() {
 	enet_initialize();
 	client = enet_host_create(NULL, 1, 1, 0, 0); // limit bandwidth here if you want to

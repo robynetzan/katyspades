@@ -35,6 +35,7 @@
 #endif
 
 const char* network_reason_disconnect(int code);
+const char* network_get_server_name(void);
 
 unsigned int network_ping(void);
 void network_send(int id, void* data, int len);
@@ -46,6 +47,7 @@ int network_connect_string(char* addr);
 int network_update(void);
 int network_status(void);
 void network_init(void);
+void network_set_server_name(const char* name);
 
 void read_PacketMapChunk(void* data, int len);
 void read_PacketChatMessage(void* data, int len);
