@@ -1403,7 +1403,7 @@ static void hud_ingame_render(mu_Context* ctx, float scalex, float scalef) {
 					    snprintf(zone, sizeof(zone), "No Man's Land");
 					}
 
-					hud_font_render_centered(settings.window_width - 77 * scalef, (454-20) * scalef, 18.F, zone, 1.F);
+					hud_font_render_centered(settings.window_width - 77 * scalef, (454-18) * scalef, 18.F, zone, 1.F);
 				}
 
 				/*
