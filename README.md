@@ -1,7 +1,6 @@
 
 
 <img align="left" height="64" width="64" src="resources.override/png/splashicon.png"> <b>KatySpades</b>
----------------
 
 KatySpades is a fork of [ButterSpades](https://github.com/utf-4096/butterspades) with some various bits and bobs features made by katy_star_xo.
 
