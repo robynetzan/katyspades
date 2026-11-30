@@ -1,20 +1,20 @@
 /*
 	Copyright (c) 2017-2020 ByteBit
 
-	This file is part of BetterSpades.
+	This file is part of KatySpades.
 
-	BetterSpades is free software: you can redistribute it and/or modify
+	KatySpades is free software: you can redistribute it and/or modify
 	it under the terms of the GNU General Public License as published by
 	the Free Software Foundation, either version 3 of the License, or
 	(at your option) any later version.
 
-	BetterSpades is distributed in the hope that it will be useful,
+	KatySpades is distributed in the hope that it will be useful,
 	but WITHOUT ANY WARRANTY; without even the implied warranty of
 	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 	GNU General Public License for more details.
 
 	You should have received a copy of the GNU General Public License
-	along with BetterSpades.  If not, see <http://www.gnu.org/licenses/>.
+	along with KatySpades.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 #include <string.h>
@@ -116,7 +116,7 @@ void rpc_update() {
 		memset(&discordPresence, 0, sizeof(discordPresence));
 		discordPresence.largeImageKey = "pic03";
 		discordPresence.smallImageKey = "logo";
-		discordPresence.smallImageText = BETTERSPADES_VERSION;
+		discordPresence.smallImageText = KatySpades_VERSION;
 		discordPresence.instance = 1;
 		if(rpc_state.slots > 0) {
 			discordPresence.state = "Playing";

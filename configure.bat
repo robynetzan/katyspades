@@ -1,0 +1,1 @@
+cmake -S . -B build -G "MinGW Makefiles" ^ -DCMAKE_MODULE_PATH="C:/Users/Robyn/Desktop/katyspades/cmake/Modules" ^ -Dglfw3_LIBRARY="C:/msys64/mingw64/lib/libglfw3.a" ^ -Denet_LIBRARY="C:/msys64/mingw64/lib/libenet.a" ^ -Ddeflate_LIBRARY="C:/msys64/mingw64/lib/libdeflate.a" ^ -DCMAKE_POLICY_VERSION_MINIMUM=3.5

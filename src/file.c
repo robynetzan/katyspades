@@ -1,20 +1,20 @@
 /*
 	Copyright (c) 2017-2020 ByteBit
 
-	This file is part of BetterSpades.
+	This file is part of KatySpades.
 
-	BetterSpades is free software: you can redistribute it and/or modify
+	KatySpades is free software: you can redistribute it and/or modify
 	it under the terms of the GNU General Public License as published by
 	the Free Software Foundation, either version 3 of the License, or
 	(at your option) any later version.
 
-	BetterSpades is distributed in the hope that it will be useful,
+	KatySpades is distributed in the hope that it will be useful,
 	but WITHOUT ANY WARRANTY; without even the implied warranty of
 	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 	GNU General Public License for more details.
 
 	You should have received a copy of the GNU General Public License
-	along with BetterSpades.  If not, see <http://www.gnu.org/licenses/>.
+	along with KatySpades.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 #include <stdlib.h>
@@ -60,7 +60,7 @@ int file_dir_exists(const char* path) {
 	DIR* d = opendir(path);
 #else
 	char str[256];
-	sprintf(str, "/sdcard/BetterSpades/%s", path);
+	sprintf(str, "/sdcard/KatySpades/%s", path);
 	DIR* d = opendir(str);
 #endif
 	if(d) {
@@ -80,7 +80,7 @@ int file_dir_create(const char* path) {
 #endif
 #else
 	char str[256];
-	sprintf(str, "/sdcard/BetterSpades/%s", path);
+	sprintf(str, "/sdcard/KatySpades/%s", path);
 	mkdir(str);
 #endif
 	return 1;
@@ -180,7 +180,7 @@ void* file_open(const char* name, const char* mode) {
 	handle->type = FILE_SDL;
 	if(!handle->internal) {
 		char str[256];
-		sprintf(str, "/sdcard/BetterSpades/%s", name);
+		sprintf(str, "/sdcard/KatySpades/%s", name);
 		handle->internal = fopen(str, mode);
 		handle->type = FILE_STD;
 		// log_warn("open %s %i",str,handle->internal);

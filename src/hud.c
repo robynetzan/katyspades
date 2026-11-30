@@ -1,20 +1,20 @@
 /*
 	Copyright (c) 2017-2020 ByteBit
 
-	This file is part of BetterSpades.
+	This file is part of KatySpades.
 
-	BetterSpades is free software: you can redistribute it and/or modify
+	KatySpades is free software: you can redistribute it and/or modify
 	it under the terms of the GNU General Public License as published by
 	the Free Software Foundation, either version 3 of the License, or
 	(at your option) any later version.
 
-	BetterSpades is distributed in the hope that it will be useful,
+	KatySpades is distributed in the hope that it will be useful,
 	but WITHOUT ANY WARRANTY; without even the implied warranty of
 	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 	GNU General Public License for more details.
 
 	You should have received a copy of the GNU General Public License
-	along with BetterSpades.  If not, see <http://www.gnu.org/licenses/>.
+	along with KatySpades.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 #include <stdlib.h>
@@ -2619,7 +2619,7 @@ static void hud_common_nav(mu_Context* ctx, mu_Rect* frame, float scalex, float 
 		if(network_connected) {
 			sprintf(total_str, "Playing for %im%is", (int)window_time() / 60, (int)window_time() % 60);
 		} else {
-			sprintf(total_str, "butterspades %s %s", BETTERSPADES_VERSION, BS_VER_INFO);
+			sprintf(total_str, "butterspades %s %s", KATYSPADES_VERSION, BS_VER_INFO);
 		}
 	}
 	mu_button_ex(ctx, total_str, 0, MU_OPT_ALIGNRIGHT | MU_OPT_NOINTERACT);

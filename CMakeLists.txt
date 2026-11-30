@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.14)
-project(BetterSpades C)
+project(KATYSPADES C)
 
-set(BETTERSPADES_MAJOR 0)
-set(BETTERSPADES_MINOR 1)
-set(BETTERSPADES_PATCH 5)
+set(KATYSPADES_MAJOR 0)
+set(KATYSPADES_MINOR 1)
+set(KATYSPADES_PATCH 5)
 
 option(ENABLE_TOUCH "Enable touch support including ingame overlay" OFF)
 option(ENABLE_ANDROID_FILE "Use SDL's file functions" OFF)

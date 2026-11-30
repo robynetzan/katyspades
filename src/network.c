@@ -1,20 +1,20 @@
 /*
 	Copyright (c) 2017-2020 ByteBit
 
-	This file is part of BetterSpades.
+	This file is part of KatySpades.
 
-	BetterSpades is free software: you can redistribute it and/or modify
+	KatySpades is free software: you can redistribute it and/or modify
 	it under the terms of the GNU General Public License as published by
 	the Free Software Foundation, either version 3 of the License, or
 	(at your option) any later version.
 
-	BetterSpades is distributed in the hope that it will be useful,
+	KatySpades is distributed in the hope that it will be useful,
 	but WITHOUT ANY WARRANTY; without even the implied warranty of
 	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 	GNU General Public License for more details.
 
 	You should have received a copy of the GNU General Public License
-	along with BetterSpades.  If not, see <http://www.gnu.org/licenses/>.
+	along with KatySpades.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 #include <enet/enet.h>
@@ -870,9 +870,9 @@ void read_PacketHandshakeInit(void* data, int len) {
 void read_PacketVersionGet(void* data, int len) {
 	struct PacketVersionSend ver;
 	ver.client = 'B';
-	ver.major = BETTERSPADES_MAJOR;
-	ver.minor = BETTERSPADES_MINOR;
-	ver.revision = BETTERSPADES_PATCH;
+	ver.major = KATYSPADES_MAJOR;
+	ver.minor = KATYSPADES_MINOR;
+	ver.revision = KATYSPADES_PATCH;
 #ifndef OPENGL_ES
 #ifdef OS_WINDOWS
 	char* os = "ButterSpades (Windows) " BS_VER_INFO;

@@ -1,20 +1,20 @@
 /*
 	Copyright (c) 2017-2020 ByteBit
 
-	This file is part of BetterSpades.
+	This file is part of KatySpades.
 
-	BetterSpades is free software: you can redistribute it and/or modify
+	KatySpades is free software: you can redistribute it and/or modify
 	it under the terms of the GNU General Public License as published by
 	the Free Software Foundation, either version 3 of the License, or
 	(at your option) any later version.
 
-	BetterSpades is distributed in the hope that it will be useful,
+	KatySpades is distributed in the hope that it will be useful,
 	but WITHOUT ANY WARRANTY; without even the implied warranty of
 	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 	GNU General Public License for more details.
 
 	You should have received a copy of the GNU General Public License
-	along with BetterSpades.  If not, see <http://www.gnu.org/licenses/>.
+	along with KatySpades.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 #include <stdlib.h>
@@ -209,7 +209,7 @@ void window_init() {
 	glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, GLFW_FALSE);
 
 	hud_window->impl
-		= glfwCreateWindow(settings.window_width, settings.window_height, "KatySpades " BETTERSPADES_VERSION,
+		= glfwCreateWindow(settings.window_width, settings.window_height, "KatySpades " KATYSPADES_VERSION,
 						   settings.fullscreen ? glfwGetPrimaryMonitor() : NULL, NULL);
 	if(!hud_window->impl) {
 		log_fatal("Could not open window");
@@ -407,7 +407,7 @@ void window_init() {
 	SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_TIMER);
 
 	hud_window->impl
-		= SDL_CreateWindow("KatySpades " BETTERSPADES_VERSION, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+		= SDL_CreateWindow("KatySpades " KatySpades_VERSION, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
 						   settings.window_width, settings.window_height, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 1);
@@ -582,10 +582,10 @@ int window_closed() {
 void window_title(char* suffix) {
 	if(suffix) {
 		char title[128];
-		snprintf(title, sizeof(title) - 1, "KatySpades %s - %s", BETTERSPADES_VERSION, suffix);
+		snprintf(title, sizeof(title) - 1, "KatySpades %s - %s", KatySpades_VERSION, suffix);
 		SDL_SetWindowTitle(hud_window->impl, title);
 	} else {
-		SDL_SetWindowTitle(hud_window->impl, "KatySpades " BETTERSPADES_VERSION);
+		SDL_SetWindowTitle(hud_window->impl, "KatySpades " KatySpades_VERSION);
 	}
 }
 

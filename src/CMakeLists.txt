@@ -95,7 +95,7 @@ list(APPEND CLIENT_SOURCES tesselator.c)
 list(APPEND CLIENT_SOURCES microui.c)
 list(APPEND CLIENT_SOURCES channel.c)
 list(APPEND CLIENT_SOURCES entitysystem.c)
-list(APPEND CLIENT_SOURCES ${BetterSpades_SOURCE_DIR}/resources/icon.rc)
+list(APPEND CLIENT_SOURCES ${KATYSPADES_SOURCE_DIR}/resources/icon.rc)
 
 add_executable(client ${CLIENT_SOURCES})
 
@@ -134,20 +134,20 @@ if(ENABLE_ANDROID_FILE)
 	target_compile_definitions(client PRIVATE USE_ANDROID_FILE)
 endif()
 
-target_compile_definitions(client PRIVATE BETTERSPADES_MAJOR=${BETTERSPADES_MAJOR})
-target_compile_definitions(client PRIVATE BETTERSPADES_MINOR=${BETTERSPADES_MINOR})
-target_compile_definitions(client PRIVATE BETTERSPADES_PATCH=${BETTERSPADES_PATCH})
-target_compile_definitions(client PRIVATE BETTERSPADES_VERSION="v${BETTERSPADES_MAJOR}.${BETTERSPADES_MINOR}.${BETTERSPADES_PATCH}")
+target_compile_definitions(client PRIVATE KATYSPADES_MAJOR=${KATYSPADES_MAJOR})
+target_compile_definitions(client PRIVATE KATYSPADES_MINOR=${KATYSPADES_MINOR})
+target_compile_definitions(client PRIVATE KATYSPADES_PATCH=${KATYSPADES_PATCH})
+target_compile_definitions(client PRIVATE KATYSPADES_VERSION="v${KATYSPADES_MAJOR}.${KATYSPADES_MINOR}.${KATYSPADES_PATCH}")
 
 
 set_target_properties(
 	client PROPERTIES
-	RUNTIME_OUTPUT_DIRECTORY ${BetterSpades_SOURCE_DIR}/build/BetterSpades
+	RUNTIME_OUTPUT_DIRECTORY ${KATYSPADES_SOURCE_DIR}/build/KatySpades
 	C_STANDARD 99
 )
 
-set(CMAKE_PREFIX_PATH  ${CMAKE_PREFIX_PATH} ${BetterSpades_SOURCE_DIR}/deps)
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${BetterSpades_SOURCE_DIR}/cmake/Modules)
+set(CMAKE_PREFIX_PATH  ${CMAKE_PREFIX_PATH} ${KATYSPADES_SOURCE_DIR}/deps)
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${KATYSPADES_SOURCE_DIR}/cmake/Modules)
 set(OpenGL_GL_PREFERENCE LEGACY)
 if(ENABLE_GLFW)
 	find_package(glfw3 REQUIRED)
@@ -196,23 +196,23 @@ add_custom_command(
 	TARGET client
 	POST_BUILD
 	COMMENT "Copying resources..."
-	COMMAND ${CMAKE_COMMAND} -E copy_directory ${BetterSpades_SOURCE_DIR}/resources ${BetterSpades_SOURCE_DIR}/build/BetterSpades
+	COMMAND ${CMAKE_COMMAND} -E copy_directory ${KATYSPADES_SOURCE_DIR}/resources ${KatySpades_SOURCE_DIR}/build/KatySpades
 )
 
 add_custom_command(
 	TARGET client
 	POST_BUILD
 	COMMENT "Extracting additional third-party assets..."
-	DEPENDS ${BetterSpades_SOURCE_DIR}/bsresources.zip
-	WORKING_DIRECTORY ${BetterSpades_SOURCE_DIR}/build/BetterSpades
-	COMMAND ${CMAKE_COMMAND} -E tar xzf ${BetterSpades_SOURCE_DIR}/bsresources.zip
+	DEPENDS ${KatySpades_SOURCE_DIR}/bsresources.zip
+	WORKING_DIRECTORY ${KatySpades_SOURCE_DIR}/build/KatySpades
+	COMMAND ${CMAKE_COMMAND} -E tar xzf ${KATYSPADES_SOURCE_DIR}/bsresources.zip
 )
 
 add_custom_command(
 	TARGET client
 	POST_BUILD
 	COMMENT "Copying overrides..."
-	COMMAND ${CMAKE_COMMAND} -E copy_directory ${BetterSpades_SOURCE_DIR}/resources.override ${BetterSpades_SOURCE_DIR}/build/BetterSpades
+	COMMAND ${CMAKE_COMMAND} -E copy_directory ${KATYSPADES_SOURCE_DIR}/resources.override ${KATYSPADES_SOURCE_DIR}/build/KatySpades
 )
 
 install(
@@ -222,32 +222,32 @@ install(
 )
 
 install(
-	FILES "${CMAKE_BINARY_DIR}/BetterSpades/config.ini" "${CMAKE_BINARY_DIR}/BetterSpades/OpenAL32.dll"
+	FILES "${CMAKE_BINARY_DIR}/KatySpades/config.ini" "${CMAKE_BINARY_DIR}/KatySpades/OpenAL32.dll"
 	DESTINATION .
 	PERMISSIONS	OWNER_EXECUTE OWNER_WRITE OWNER_READ
 				GROUP_EXECUTE GROUP_READ
 )
 
 install(
-	DIRECTORY "${CMAKE_BINARY_DIR}/BetterSpades/fonts"
+	DIRECTORY "${CMAKE_BINARY_DIR}/KatySpades/fonts"
 	DESTINATION .
 	FILES_MATCHING PATTERN "*.ttf"
 )
 
 install(
-	DIRECTORY "${CMAKE_BINARY_DIR}/BetterSpades/kv6"
+	DIRECTORY "${CMAKE_BINARY_DIR}/KatySpades/kv6"
 	DESTINATION .
 	FILES_MATCHING PATTERN "*.kv6"
 )
 
 install(
-	DIRECTORY "${CMAKE_BINARY_DIR}/BetterSpades/png"
+	DIRECTORY "${CMAKE_BINARY_DIR}/KatySpades/png"
 	DESTINATION .
 	FILES_MATCHING PATTERN "*.png"
 )
 
 install(
-	DIRECTORY "${CMAKE_BINARY_DIR}/BetterSpades/wav"
+	DIRECTORY "${CMAKE_BINARY_DIR}/KatySpades/wav"
 	DESTINATION .
 	FILES_MATCHING PATTERN "*.wav"
 )
@@ -268,16 +268,16 @@ install(
 )
 
 set(CPACK_GENERATOR NSIS)
-set(CPACK_PACKAGE_NAME "BetterSpades")
+set(CPACK_PACKAGE_NAME "KatySpades")
 set(CPACK_PACKAGE_VENDOR "github.com")
-set(CPACK_PACKAGE_VERSION "v${BETTERSPADES_MAJOR}.${BETTERSPADES_MINOR}.${BETTERSPADES_PATCH}")
-set(CPACK_PACKAGE_VERSION_MAJOR "${BETTERSPADES_MAJOR}")
-set(CPACK_PACKAGE_VERSION_MINOR "${BETTERSPADES_MINOR}")
-set(CPACK_PACKAGE_VERSION_PATCH "${BETTERSPADES_PATCH}")
+set(CPACK_PACKAGE_VERSION "v${KATYSPADES_MAJOR}.${KATYSPADES_MINOR}.${KATYSPADES_PATCH}")
+set(CPACK_PACKAGE_VERSION_MAJOR "${KATYSPADES_MAJOR}")
+set(CPACK_PACKAGE_VERSION_MINOR "${KATYSPADES_MINOR}")
+set(CPACK_PACKAGE_VERSION_PATCH "${KATYSPADES_PATCH}")
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "${CPACK_PACKAGE_NAME}")
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE")
 set(CPACK_STRIP_FILES TRUE)
-set(CPACK_NSIS_MENU_LINKS "client" "BetterSpades")
+set(CPACK_NSIS_MENU_LINKS "client" "KatySpades")
 set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
 set(CPACK_PACKAGE_CHECKSUM SHA256)
 
