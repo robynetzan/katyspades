@@ -196,15 +196,15 @@ add_custom_command(
 	TARGET client
 	POST_BUILD
 	COMMENT "Copying resources..."
-	COMMAND ${CMAKE_COMMAND} -E copy_directory ${KATYSPADES_SOURCE_DIR}/resources ${KatySpades_SOURCE_DIR}/build/KatySpades
+	COMMAND ${CMAKE_COMMAND} -E copy_directory ${KATYSPADES_SOURCE_DIR}/resources ${KATYSPADES_SOURCE_DIR}/build/KatySpades
 )
 
 add_custom_command(
 	TARGET client
 	POST_BUILD
 	COMMENT "Extracting additional third-party assets..."
-	DEPENDS ${KatySpades_SOURCE_DIR}/bsresources.zip
-	WORKING_DIRECTORY ${KatySpades_SOURCE_DIR}/build/KatySpades
+	DEPENDS ${KATYSPADES_SOURCE_DIR}/bsresources.zip
+	WORKING_DIRECTORY ${KATYSPADES_SOURCE_DIR}/build/KatySpades
 	COMMAND ${CMAKE_COMMAND} -E tar xzf ${KATYSPADES_SOURCE_DIR}/bsresources.zip
 )
 
