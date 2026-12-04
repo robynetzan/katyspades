@@ -45,6 +45,7 @@
 #include "matrix.h"
 #include "texture.h"
 #include "chunk.h"
+#include "stats.h"
 #include "main.h"
 
 int fps = 0;
@@ -743,6 +744,8 @@ int main(int argc, char** argv) {
 	log_info("Game started!");
 
 	config_reload();
+
+	load_stats();
 
 	window_init();
 

@@ -2,64 +2,86 @@
 
 #include "list.h"
 
-extern struct STATS {
-	int deaths_total;
-	int deaths_fall_damage;
-	int deaths_change_team;
-	int deaths_change_class;
-	int deaths_environmental_damage;
-	int deaths_smg_headshots;
-	int deaths_smg;
-	int deaths_rifle_headshots;
-	int deaths_rifle;
-	int deaths_shotgun_headshots;
-	int deaths_shotgun;
-	int deaths_grenade;
-	int deaths_own_grenade;
-	int deaths_melee;
-	int deaths_friendly_fire;
+#define STAT_LIST \
+    /* Deaths */ \
+    X(deaths_total, "Total deaths", "deaths") \
+    X(deaths_fall_damage, "Deaths from fall damage", "deaths") \
+    X(deaths_environmental_damage, "Deaths from environmental damage", "deaths") \
+    X(deaths_smg_headshots, "Deaths from SMG headshots", "deaths") \
+    X(deaths_smg, "Deaths from SMG", "deaths") \
+    X(deaths_rifle_headshots, "Deaths from rifle headshots", "deaths") \
+    X(deaths_rifle, "Deaths from rifle", "deaths") \
+    X(deaths_shotgun_headshots, "Deaths from shotgun headshots", "deaths") \
+    X(deaths_shotgun, "Deaths from shotgun", "deaths") \
+    X(deaths_grenade, "Deaths from grenades", "deaths") \
+    X(deaths_own_grenade, "Deaths from own grenades", "deaths") \
+    X(deaths_melee, "Deaths from melee", "deaths") \
+    X(deaths_friendly_fire, "Deaths from friendly fire", "deaths") \
+    \
+    /* Deaths by held weapon */ \
+    X(deaths_holding_rifle, "Deaths while holding rifle", "deaths") \
+    X(deaths_holding_smg, "Deaths while holding SMG", "deaths") \
+    X(deaths_holding_shotgun, "Deaths while holding shotgun", "deaths") \
+    \
+    /* Kills */ \
+    X(kills_total, "Total kills", "kills") \
+    X(kills_smg_headshots, "SMG headshot kills", "kills") \
+    X(kills_smg, "SMG kills", "kills") \
+    X(kills_rifle_headshots, "Rifle headshot kills", "kills") \
+    X(kills_rifle, "Rifle kills", "kills") \
+    X(kills_shotgun_headshots, "Shotgun headshot kills", "kills") \
+    X(kills_shotgun, "Shotgun kills", "kills") \
+    X(kills_grenade, "Grenade kills", "kills") \
+    X(kills_melee, "Melee kills", "kills") \
+    \
+    /* Weapon usage */ \
+    X(rifle_reloads, "Rifle reloads", "weapons") \
+    X(rifle_shots, "Rifle shots fired", "weapons") \
+    X(smg_reloads, "SMG reloads", "weapons") \
+    X(smg_shots, "SMG shots fired", "weapons") \
+    X(shotgun_reloads, "Shotgun reloads", "weapons") \
+    X(shotgun_shots, "Shotgun shots fired", "weapons") \
+    X(grenades_thrown, "Grenades thrown", "weapons") \
+    X(damage_total, "Total damage dealt", "weapons") \
+    X(damage_grenade, "Grenade damage dealt", "weapons") \
+    X(damage_melee, "Melee damage dealt", "weapons") \
+    X(damage_rifle, "Rifle damage dealt", "weapons") \
+    X(damage_smg, "SMG damage dealt", "weapons") \
+    X(damage_shotgun, "Shotgun damage dealt", "weapons") \
+    \
+    /* Movement and building */ \
+    X(steps, "Steps taken", "movement and building") \
+    X(blocks_placed, "Blocks placed", "movement and building") \
+    X(blocks_placed_in_tower_zone, "Blocks placed in tower zone", "movement and building") \
+    X(blocks_broken, "Blocks broken", "movement and building") \
+    X(blocks_broken_in_tower_zone, "Blocks broken in tower zone", "movement and building") \
+    X(intels_captured, "Intels captured", "movement and building") \
+    X(times_restocked_at_tent, "Times restocked at tent", "movement and building") \
+    X(jumps, "Jumps", "movement and building") \
+    \
+    /* Playtime (seconds) */ \
+    X(playtime, "Total playtime", "playtime") \
+    X(team1_playtime, "Team 1 playtime", "playtime") \
+    X(team2_playtime, "Team 2 playtime", "playtime") \
+    X(spectator_playtime, "Spectator playtime", "playtime") \
+    X(rifle_playtime, "Rifle playtime", "playtime") \
+    X(smg_playtime, "SMG playtime", "playtime") \
+    X(shotgun_playtime, "Shotgun playtime", "playtime") \
+    \
+    /* Match statistics */ \
+    X(team1_wins, "Team 1 wins", "matches") \
+    X(team2_wins, "Team 2 wins", "matches") \
+    X(times_swapped_class, "Times swapped class", "matches") \
+    X(times_swapped_team, "Times swapped team", "matches")
 
-	int deaths_holding_rifle;
-	int deaths_holding_smg;
-	int deaths_holding_shotgun;
 
-	int kills_total;
-	int kills_smg_headshots;
-	int kills_smg;
-	int kills_rifle_headshots;
-	int kills_rifle;
-	int kills_shotgun_headshots;
-	int kills_shotgun;
-	int kills_grenade;
-	int kills_melee;
+struct STATS {
+    #define X(name, display, category) int name;
+    STAT_LIST
+    #undef X
+};
 
-	int rifle_reloads;
-	int rifle_shots;
-	int smg_reloads;
-	int smg_shots;
-	int shotgun_reloads;
-	int shotgun_shots;
-
-	int steps;
-	int blocks_placed;
-	int blocks_placed_in_tower_zone;
-	int blocks_broken;
-	int blocks_broken_in_tower_zone;
-	int intels_captured;
-	int times_restocked_at_tent;
-	int jumps;
-	int grenades_thrown;
-
-	int playtime;
-	int team1_playtime;
-	int team2_playtime;
-	int spectator_playtime;
-	int rifle_playtime;
-	int smg_playtime;
-	int shotgun_playtime;
-
-	int team1_wins;
-	int team2_wins;
-	int times_swapped_class;
-	int times_swapped_team;
-} stats;
+void set_stat(const char* name, int value);
+int get_stat(const char* name);
+void load_stats(void);
+void save_stats(void);
