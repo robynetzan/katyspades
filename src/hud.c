@@ -49,6 +49,7 @@
 #include "tracer.h"
 #include "font.h"
 #include "gmi.h"
+#include "stats.h"
 
 struct hud* hud_active;
 struct window_instance* hud_window;
@@ -67,6 +68,7 @@ void hud_init() {
 	hud_serverlist.ctx = malloc(sizeof(mu_Context));
 	hud_settings.ctx = malloc(sizeof(mu_Context));
 	hud_controls.ctx = malloc(sizeof(mu_Context));
+	hud_stats.ctx = malloc(sizeof(mu_Context));
 
 	hud_change(&hud_serverlist);
 }
@@ -2392,6 +2394,7 @@ static char serverlist_input[128];
 static void hud_serverlist_init() {
 	ping_stop();
 	network_disconnect();
+	save_stats();
 	window_title(NULL);
 	rpc_seti(RPC_VALUE_SLOTS, 0);
 	show_exit = 0;
@@ -2571,20 +2574,21 @@ static void hud_common_nav(mu_Context* ctx, mu_Rect* frame, float scalex, float 
 	int A = ctx->text_width(ctx->style->font, "Servers", 0) * 1.5F;
 	int B = ctx->text_width(ctx->style->font, "Settings", 0) * 1.5F;
 	int C = ctx->text_width(ctx->style->font, "Controls", 0) * 1.5F;
-	int D = ctx->text_width(ctx->style->font, "New updates", 0) * 1.2F;
-	int E = ctx->text_width(ctx->style->font, network_connected ? "Disconnect": "Exit", 0) * 1.5F;
+	int D = ctx->text_width(ctx->style->font, "Statistics", 0) * 1.5F;
+	int E = ctx->text_width(ctx->style->font, "New updates", 0) * 1.2F;
+	int F = ctx->text_width(ctx->style->font, network_connected ? "Disconnect": "Exit", 0) * 1.5F;
 
 	if(network_connected) {
 		if(serverlist_is_outdated) {
-			mu_layout_row(ctx, 5, (int[]) {B, C, D, E, -1}, 0);
+			mu_layout_row(ctx, 5, (int[]) {B, C, D, E, F, -1}, 0);
 		} else {
-			mu_layout_row(ctx, 4, (int[]) {B, C, E, -1}, 0);
+			mu_layout_row(ctx, 4, (int[]) {B, C, E, F, -1}, 0);
 		}
 	} else {
 		if(serverlist_is_outdated) {
-			mu_layout_row(ctx, 6, (int[]) {A, B, C, D, E, -1}, 0);
+			mu_layout_row(ctx, 6, (int[]) {A, B, C, D, E, F, -1}, 0);
 		} else {
-			mu_layout_row(ctx, 5, (int[]) {A, B, C, E, -1}, 0);
+			mu_layout_row(ctx, 5, (int[]) {A, B, C, E, F, -1}, 0);
 		}
 	}
 
@@ -2603,6 +2607,8 @@ static void hud_common_nav(mu_Context* ctx, mu_Rect* frame, float scalex, float 
 
 		mu_text_color_default(ctx);
 	}
+
+	hud_nav_button(ctx, &hud_stats, "Statistics");
 
 	mu_text_color(ctx, 255, 60, 60);
 	if(mu_button(ctx, network_connected ? "Disconnect": "Exit"))
@@ -3237,6 +3243,114 @@ struct hud hud_controls = {
 	NULL,
 	hud_controls_touch,
 	hud_settings_ui_images,
+	0,
+	0,
+	NULL,
+};
+
+/* HUD_STATS START */
+
+static void hud_stats_init() {
+	save_stats();
+}
+
+static void hud_stats_render(mu_Context* ctx, float scalex, float scaley) {
+    hud_common_render(ctx);
+
+    mu_Rect frame = mu_rect(
+        settings.window_width / 2.F - fminf(1024.F, settings.window_width * 0.75F) / 2.F,
+        0,
+        fminf(1024.F, settings.window_width * 0.75F),
+        settings.window_height
+    );
+
+    if (mu_begin_window_ex(ctx, "Main", frame, MU_OPT_NOFRAME | MU_OPT_NOTITLE | MU_OPT_NORESIZE)) {
+
+        mu_Container* cnt = mu_get_current_container(ctx);
+        cnt->rect = frame;
+
+        hud_common_nav(ctx, &frame, scalex, scaley);
+
+        mu_layout_row(ctx, 1, (int[]) {-1}, -1);
+
+        mu_begin_panel(ctx, "Content");
+
+        // Find the width of the longest stat name
+        int name_column_width = 0;
+
+        #define X(name, display, category) \
+            { \
+                int width = mu_text_width(ctx, display, (int)strlen(display)); \
+                if (width > name_column_width) { \
+                    name_column_width = width; \
+                } \
+            }
+
+        STAT_LIST
+
+        #undef X
+
+        name_column_width += 8;
+
+        int value_column_width = 100;
+        int table_width = name_column_width + value_column_width;
+
+        // Calculate the space on either side of the table
+        int panel_width = mu_get_current_container(ctx)->body.w;
+
+        int left_padding = (panel_width - table_width) / 2;
+
+        if (left_padding < 0) {
+            left_padding = 0;
+        }
+
+        int right_padding = panel_width - left_padding - table_width;
+
+        if (right_padding < 0) {
+            right_padding = 0;
+        }
+
+        const char* current_category = "";
+
+        #define X(name, display, category) \
+            { \
+                if (strcmp(current_category, category) != 0) { \
+                    current_category = category; \
+                    int category_widths[] = {left_padding, table_width, right_padding}; \
+                    mu_layout_row(ctx, 3, category_widths, 24); \
+                    mu_label(ctx, ""); \
+                    mu_label(ctx, category); \
+                    mu_label(ctx, ""); \
+                } \
+                int stat_widths[] = {left_padding, name_column_width, value_column_width, right_padding}; \
+                mu_layout_row(ctx, 4, stat_widths, 18); \
+                mu_label(ctx, ""); \
+                mu_label(ctx, display); \
+                char value[32]; \
+                snprintf(value, sizeof(value), "%d", stats.name); \
+                mu_label(ctx, value); \
+                mu_label(ctx, ""); \
+            }
+
+        STAT_LIST
+
+        #undef X
+
+        mu_end_panel(ctx);
+        mu_end_window(ctx);
+    }
+}
+
+struct hud hud_stats = {
+	hud_stats_init,
+	NULL,
+	hud_stats_render,
+	NULL, //hud_stats_keyboard
+	NULL,
+	NULL,
+	NULL, //hud_stats_mouse_scroll
+	NULL, //hud_stats_touch
+	NULL, //hud_settings_ui_images
 	0,
 	0,
 	NULL,

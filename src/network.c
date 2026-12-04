@@ -39,6 +39,7 @@
 #include "chunk.h"
 #include "gmi.h"
 #include "config.h"
+#include "stats.h"
 
 void (*packets[256])(void* data, int len) = {NULL};
 
@@ -584,6 +585,8 @@ void read_PacketKillAction(void* data, int len) {
 			local_player_respawn_time = p->respawn_time;
 			local_player_respawn_cnt_last = 255;
 			sound_create(SOUND_LOCAL, &sound_death, 0.0F, 0.0F, 0.0F);
+
+			set_stat("deaths_total", get_stat("deaths_total")+1);
 
 			if(p->player_id != p->killer_id) {
 				local_player_last_damage_timer = local_player_death_time;

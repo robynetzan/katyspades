@@ -81,6 +81,8 @@ struct STATS {
     #undef X
 };
 
+extern struct STATS stats;
+
 void set_stat(const char* name, int value);
 int get_stat(const char* name);
 void load_stats(void);
