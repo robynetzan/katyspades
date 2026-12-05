@@ -2580,15 +2580,15 @@ static void hud_common_nav(mu_Context* ctx, mu_Rect* frame, float scalex, float 
 
 	if(network_connected) {
 		if(serverlist_is_outdated) {
-			mu_layout_row(ctx, 5, (int[]) {B, C, D, E, F, -1}, 0);
+			mu_layout_row(ctx, 6, (int[]) {B, C, D, E, F, -1}, 0);
 		} else {
-			mu_layout_row(ctx, 4, (int[]) {B, C, E, F, -1}, 0);
+			mu_layout_row(ctx, 5, (int[]) {B, C, E, F, -1}, 0);
 		}
 	} else {
 		if(serverlist_is_outdated) {
-			mu_layout_row(ctx, 6, (int[]) {A, B, C, D, E, F, -1}, 0);
+			mu_layout_row(ctx, 7, (int[]) {A, B, C, D, E, F, -1}, 0);
 		} else {
-			mu_layout_row(ctx, 5, (int[]) {A, B, C, E, F, -1}, 0);
+			mu_layout_row(ctx, 6, (int[]) {A, B, C, E, F, -1}, 0);
 		}
 	}
 
@@ -2625,7 +2625,7 @@ static void hud_common_nav(mu_Context* ctx, mu_Rect* frame, float scalex, float 
 		if(network_connected) {
 			sprintf(total_str, "Playing for %im%is", (int)window_time() / 60, (int)window_time() % 60);
 		} else {
-			sprintf(total_str, "butterspades %s %s", KATYSPADES_VERSION, BS_VER_INFO);
+			sprintf(total_str, "KatySpades %s %s", KATYSPADES_VERSION, BS_VER_INFO);
 		}
 	}
 	mu_button_ex(ctx, total_str, 0, MU_OPT_ALIGNRIGHT | MU_OPT_NOINTERACT);
@@ -3341,15 +3341,26 @@ static void hud_stats_render(mu_Context* ctx, float scalex, float scaley) {
     }
 }
 
+static void hud_stats_touch(void* finger, int action, float x, float y, float dx, float dy) {
+	window_setmouseloc(x, y);
+}
+
+static void hud_stats_keyboard(int key, int action, int mods, int internal)  {
+	if(show_exit && key == WINDOW_KEY_ESCAPE) {
+		hud_change(&hud_ingame);
+		show_exit = 1;
+	}
+}
+
 struct hud hud_stats = {
 	hud_stats_init,
 	NULL,
 	hud_stats_render,
-	NULL, //hud_stats_keyboard
+	hud_stats_keyboard,
 	NULL,
 	NULL,
 	NULL, //hud_stats_mouse_scroll
-	NULL, //hud_stats_touch
+	hud_stats_touch,
 	NULL, //hud_settings_ui_images
 	0,
 	0,

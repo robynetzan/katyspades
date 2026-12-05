@@ -32,6 +32,10 @@ void set_stat(const char* key, int value) {
     #undef X
 }
 
+void add_to_stat(const char* key, int value) {
+    set_stat(key, get_stat(key)+value);
+}
+
 void save_stats(void) {
     void* f = file_open("stats.ini", "w");
 

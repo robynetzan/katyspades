@@ -35,6 +35,7 @@
 #include "weapon.h"
 #include "window.h"
 #include "particle.h"
+#include "stats.h"
 
 struct GameState gamestate;
 
@@ -1047,6 +1048,7 @@ int player_move(struct Player* p, float fsynctics, int id) {
 
 	// move player and perform simple physics (gravity, momentum, friction)
 	if(p->physics.jump) {
+		add_to_stat("jumps", 1);
 		sound_create(local ? SOUND_LOCAL : SOUND_WORLD, p->physics.wade ? &sound_jump_water : &sound_jump, p->pos.x,
 					 63.0F - p->pos.z, p->pos.y);
 		p->physics.jump = 0;

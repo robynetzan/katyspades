@@ -51,7 +51,7 @@ void network_set_server_name(const char* name);
 
 void read_PacketMapChunk(void* data, int len);
 void read_PacketChatMessage(void* data, int len);
-void read_PacketBlockAction(void* data, int len);
+void read_PacketBlockAction(void* data, int len); 
 void read_PacketBlockLine(void* data, int len);
 void read_PacketStateData(void* data, int len);
 void read_PacketFogColor(void* data, int len);

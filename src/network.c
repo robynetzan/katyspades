@@ -159,8 +159,14 @@ void read_PacketChatMessage(void* data, int len) {
 
 				if(p->chat_type == CHAT_ALL) {
 					sprintf(m, "[Global] %c%s\6: ", color, n);
+					if(p->player_id == local_player_id) {
+						add_to_stat("messages_sent_global", 1);
+					}
 				} else {
 					sprintf(m, "[Team] %c%s\6: ", color, n);
+					if(p->player_id == local_player_id) {
+						add_to_stat("messages_sent_team", 1);
+					}
 				}
 			} else {
 				m[1] = '\0';
@@ -195,6 +201,8 @@ void read_PacketChatMessage(void* data, int len) {
 
 void read_PacketBlockAction(void* data, int len) {
 	struct PacketBlockAction* p = (struct PacketBlockAction*)data;
+
+	int broken = 0;
 	switch(p->action_type) {
 		case ACTION_DESTROY:
 			if((63 - p->z) > 0) {
@@ -202,34 +210,51 @@ void read_PacketBlockAction(void* data, int len) {
 				map_set(p->x, 63 - p->z, p->y, 0xFFFFFFFF);
 				map_update_physics(p->x, 63 - p->z, p->y);
 				particle_create(col, p->x + 0.5F, 63 - p->z + 0.5F, p->y + 0.5F, 2.5F, 1.0F, 8, 0.1F, 0.25F);
+				broken++;
+			}
+			if(p->player_id == local_player_id) {
+				add_to_stat("blocks_broken", broken);
 			}
 			break;
-		case ACTION_GRENADE:
+		case ACTION_GRENADE: // does not work server-side limitation
 			for(int y = (63 - (p->z)) - 1; y <= (63 - (p->z)) + 1; y++) {
 				for(int z = (p->y) - 1; z <= (p->y) + 1; z++) {
 					for(int x = (p->x) - 1; x <= (p->x) + 1; x++) {
 						if(y > 1) {
 							map_set(x, y, z, 0xFFFFFFFF);
 							map_update_physics(x, y, z);
+
+							broken++;
 						}
 					}
 				}
+			}
+
+			if(p->player_id == local_player_id) {
+				add_to_stat("blocks_broken", broken);
+				add_to_stat("blocks_broken_by_grenade", broken);
 			}
 			break;
 		case ACTION_SPADE:
 			if((63 - p->z - 1) > 1) {
 				map_set(p->x, 63 - p->z - 1, p->y, 0xFFFFFFFF);
 				map_update_physics(p->x, 63 - p->z - 1, p->y);
+				broken++;
 			}
 			if((63 - p->z + 0) > 1) {
-				int col = map_get(p->x, 63 - p->z, p->y);
+				int col = map_get(p->x, 63 - p->z, p->y); 
 				map_set(p->x, 63 - p->z + 0, p->y, 0xFFFFFFFF);
 				map_update_physics(p->x, 63 - p->z + 0, p->y);
 				particle_create(col, p->x + 0.5F, 63 - p->z + 0.5F, p->y + 0.5F, 2.5F, 1.0F, 8, 0.1F, 0.25F);
+				broken++;
 			}
 			if((63 - p->z + 1) > 1) {
 				map_set(p->x, 63 - p->z + 1, p->y, 0xFFFFFFFF);
 				map_update_physics(p->x, 63 - p->z + 1, p->y);
+				broken++;
+			}
+			if(p->player_id == local_player_id) {
+				add_to_stat("blocks_broken", broken);
 			}
 			break;
 		case ACTION_BUILD:
@@ -243,33 +268,55 @@ void read_PacketBlockAction(void* data, int len) {
 				if(play_sound)
 					sound_create(SOUND_WORLD, &sound_build, p->x + 0.5F, 63 - p->z + 0.5F, p->y + 0.5F);
 			}
+			if(p->player_id == local_player_id) {
+				add_to_stat("blocks_placed", 1);
+			}
 			break;
 	}
 }
 
 void read_PacketBlockLine(void* data, int len) {
-	struct PacketBlockLine* p = (struct PacketBlockLine*)data;
-	if(p->player_id >= PLAYERS_MAX) {
-		return;
-	}
-	if(p->sx == p->ex && p->sy == p->ey && p->sz == p->ez) {
-		map_set(p->sx, 63 - p->sz, p->sy,
-				players[p->player_id].block.red | (players[p->player_id].block.green << 8)
-					| (players[p->player_id].block.blue << 16));
-	} else {
-		struct Point blocks[64];
-		int len = map_cube_line(p->sx, p->sy, p->sz, p->ex, p->ey, p->ez, blocks);
-		while(len > 0) {
-			if(map_isair(blocks[len - 1].x, 63 - blocks[len - 1].z, blocks[len - 1].y)) {
-				map_set(blocks[len - 1].x, 63 - blocks[len - 1].z, blocks[len - 1].y,
-						players[p->player_id].block.red | (players[p->player_id].block.green << 8)
-							| (players[p->player_id].block.blue << 16));
-			}
-			len--;
-		}
-	}
-	sound_create(SOUND_WORLD, &sound_build, (p->sx + p->ex) * 0.5F + 0.5F, (63 - p->sz + 63 - p->ez) * 0.5F + 0.5F,
-				 (p->sy + p->ey) * 0.5F + 0.5F);
+    struct PacketBlockLine* p = (struct PacketBlockLine*)data;
+
+    if(p->player_id >= PLAYERS_MAX) {
+        return;
+    }
+
+    int placed = 0;
+
+    if(p->sx == p->ex && p->sy == p->ey && p->sz == p->ez) {
+        if(map_isair(p->sx, 63 - p->sz, p->sy)) {
+            map_set(p->sx, 63 - p->sz, p->sy,
+                    players[p->player_id].block.red | (players[p->player_id].block.green << 8)
+                        | (players[p->player_id].block.blue << 16));
+
+            placed++;
+        }
+    } else {
+        struct Point blocks[64];
+        int count = map_cube_line(p->sx, p->sy, p->sz, p->ex, p->ey, p->ez, blocks);
+
+        while(count > 0) {
+            if(map_isair(blocks[count - 1].x, 63 - blocks[count - 1].z, blocks[count - 1].y)) {
+                map_set(blocks[count - 1].x, 63 - blocks[count - 1].z, blocks[count - 1].y,
+                        players[p->player_id].block.red | (players[p->player_id].block.green << 8)
+                            | (players[p->player_id].block.blue << 16));
+
+                placed++;
+            }
+
+            count--;
+        }
+    }
+
+    if(p->player_id == local_player_id) {
+        add_to_stat("blocks_placed", placed);
+    }
+
+    sound_create(SOUND_WORLD, &sound_build,
+                 (p->sx + p->ex) * 0.5F + 0.5F,
+                 (63 - p->sz + 63 - p->ez) * 0.5F + 0.5F,
+                 (p->sy + p->ey) * 0.5F + 0.5F);
 }
 
 void read_PacketStateData(void* data, int len) {
@@ -586,7 +633,7 @@ void read_PacketKillAction(void* data, int len) {
 			local_player_respawn_cnt_last = 255;
 			sound_create(SOUND_LOCAL, &sound_death, 0.0F, 0.0F, 0.0F);
 
-			set_stat("deaths_total", get_stat("deaths_total")+1);
+			add_to_stat("deaths_total", 1);
 
 			if(p->player_id != p->killer_id) {
 				local_player_last_damage_timer = local_player_death_time;
@@ -632,9 +679,109 @@ void read_PacketKillAction(void* data, int len) {
 		}
         if(p->killer_id == local_player_id || p->player_id == local_player_id) {
             chat_add(1, 0x0000FF, m);
-            if (p->player_id != local_player_id) {
-                sound_create(SOUND_LOCAL, &sound_player_killed_enemy, 0.0F, 0.0F, 0.0F);
+
+            if(p->player_id != local_player_id) {
+            	sound_create(SOUND_LOCAL, &sound_player_killed_enemy, 0.0F, 0.0F, 0.0F);
             }
+
+            if(p->player_id == p->killer_id && p->kill_type == KILLTYPE_WEAPON) { // self-kill from water damage
+            	add_to_stat("deaths_total", 1);
+            	add_to_stat("deaths_environmental_damage", 1);
+        		switch(players[local_player_id].weapon) {
+        			case 0:
+        				add_to_stat("deaths_holding_rifle", 1); break;
+        			case 1:
+        				add_to_stat("deaths_holding_smg", 1); break;
+        			case 2:
+        				add_to_stat("deaths_holding_shotgun", 1); break;
+        		}
+            } else if (p->player_id == local_player_id) { // if the victim is the player
+            	add_to_stat("deaths_total", 1);
+            	if (p->kill_type != KILLTYPE_TEAMCHANGE && p->kill_type != KILLTYPE_CLASSCHANGE) {
+            		switch(players[local_player_id].weapon) {
+            			case 0:
+            				add_to_stat("deaths_holding_rifle", 1); break;
+            			case 1:
+            				add_to_stat("deaths_holding_smg", 1); break;
+            			case 2:
+            				add_to_stat("deaths_holding_shotgun", 1); break;
+            		}
+            	}
+            	switch(p->kill_type) {
+            		case KILLTYPE_FALL:
+            			add_to_stat("deaths_fall_damage", 1); break;
+            		case KILLTYPE_TEAMCHANGE:
+            			add_to_stat("times_swapped_team", 1); break;
+            		case KILLTYPE_CLASSCHANGE:
+            			add_to_stat("times_swapped_class", 1); break;
+            		case KILLTYPE_GRENADE:
+            			add_to_stat("deaths_grenade", 1);
+            			if (p->killer_id == p->player_id) {
+            				add_to_stat("deaths_own_grenade", 1);
+            			}
+            			break;
+            		case KILLTYPE_MELEE:
+            			add_to_stat("deaths_melee", 1);
+            			break;
+            		case KILLTYPE_WEAPON:
+            			switch(players[p->killer_id].weapon) {
+            				case 0:
+            					add_to_stat("deaths_rifle", 1); break;
+            				case 1:
+            					add_to_stat("deaths_smg", 1); break;
+            				case 2:
+            					add_to_stat("deaths_shotgun", 1); break;
+            			}
+            			break;
+            		case KILLTYPE_HEADSHOT:
+            			switch(players[p->killer_id].weapon) {
+            				case 0:
+            					add_to_stat("deaths_rifle", 1);
+            					add_to_stat("deaths_rifle_headshots", 1); break;
+            				case 1:
+            					add_to_stat("deaths_smg", 1);
+            					add_to_stat("deaths_smg_headshots", 1); break;
+            				case 2:
+            					add_to_stat("deaths_shotgun", 1);
+            					add_to_stat("deaths_shotgun_headshots", 1); break;
+            			}
+            			break;
+            	}
+            } else if (p->killer_id == local_player_id) { // if the killer is the player
+            	add_to_stat("kills_total", 1);
+            	switch(p->kill_type) {
+            		case KILLTYPE_GRENADE:
+            			add_to_stat("deaths_grenade", 1); break;
+            		case KILLTYPE_MELEE: 
+            			add_to_stat("deaths_melee", 1); break;
+            		case KILLTYPE_HEADSHOT:
+            			switch(players[p->killer_id].weapon) {
+            				case 0:
+            					add_to_stat("kills_rifle", 1);
+            					add_to_stat("kills_rifle_headshots", 1); break;
+            				case 1:
+            					add_to_stat("kills_smg", 1);
+            					add_to_stat("kills_smg_headshots", 1); break;
+            				case 2:
+            					add_to_stat("kills_shotgun", 1);
+            					add_to_stat("kills_shotgun_headshots", 1); break;
+            			}
+            			break;
+            		case KILLTYPE_WEAPON:
+            			switch(players[p->killer_id].weapon) {
+            				case 0:
+            					add_to_stat("kills_rifle", 1); break;
+            				case 1:
+            					add_to_stat("kills_smg", 1); break;
+            				case 2:
+            					add_to_stat("kills_shotgun", 1); break;
+            			}
+            			break;
+            		default:
+            			break;
+            	}
+            }
+
         } else {
 			switch(players[p->killer_id].team) {
 				case TEAM_1:
@@ -688,6 +835,7 @@ void read_PacketRestock(void* data, int len) {
 	local_player_grenades = 3;
 	weapon_set(true);
 	sound_create(SOUND_LOCAL, &sound_switch, 0.0F, 0.0F, 0.0F);
+	add_to_stat("times_restocked_at_tent", 1);
 }
 
 void read_PacketChangeWeapon(void* data, int len) {
@@ -754,6 +902,9 @@ void read_PacketIntelCapture(void* data, int len) {
 	struct PacketIntelCapture* p = (struct PacketIntelCapture*)data;
 	if(gamestate.gamemode_type == GAMEMODE_CTF && p->player_id < PLAYERS_MAX) {
 		char capture_str[128];
+		if(p->player_id == local_player_id) {
+			add_to_stat("intels_captured", 1);
+		}
 		switch(players[p->player_id].team) {
 			case TEAM_1:
 				gamestate.gamemode.ctf.team_1_score++;
@@ -812,6 +963,9 @@ void read_PacketIntelPickup(void* data, int len) {
 	struct PacketIntelPickup* p = (struct PacketIntelPickup*)data;
 	if(gamestate.gamemode_type == GAMEMODE_CTF && p->player_id < PLAYERS_MAX) {
 		char pickup_str[128];
+		if(p->player_id == local_player_id) {
+			add_to_stat("intels_picked_up", 1);
+		}
 		switch(players[p->player_id].team) {
 			case TEAM_1:
 				gamestate.gamemode.ctf.team_2_intel = 1; // pickup opposing team's intel

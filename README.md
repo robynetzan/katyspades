@@ -14,6 +14,7 @@ KatySpades is a fork of [ButterSpades](https://github.com/utf-4096/butterspades)
 - Damage numbers like kyrospades
 - Moving server messages to a different panel to chat (easier shitposting)
 - Stats page with no of kills, deaths, etc.
+- Coordinates display
 
 ## Building 
 

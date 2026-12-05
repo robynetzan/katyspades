@@ -26,6 +26,7 @@
 #include "map.h"
 #include "tracer.h"
 #include "hud.h"
+#include "stats.h"
 
 float weapon_reload_start, weapon_last_shot;
 unsigned char weapon_reload_inprogress = 0;
@@ -207,6 +208,15 @@ void weapon_reload() {
 	reloadp.ammo = local_player_ammo;
 	reloadp.reserved = local_player_ammo_reserved;
 	network_send(PACKET_WEAPONRELOAD_ID, &reloadp, sizeof(reloadp));
+	switch(players[local_player_id].weapon) {
+		case 0: 
+			add_to_stat("rifle_reloads", 1); break;
+		case 1: 
+			add_to_stat("smg_reloads", 1); break;
+		case 2: 
+			add_to_stat("shotgun_reloads", 1); break;
+	}
+	
 }
 
 void weapon_reload_abort() {
@@ -231,6 +241,15 @@ void weapon_shoot() {
 	// see this for reference:
 	// https://pastebin.com/raw/TMjKSTXG
 	// http://paste.quacknet.org/view/a3ea2743
+
+	switch(players[local_player_id].weapon) {
+		case 0: 
+			add_to_stat("rifle_shots", 1); break;
+		case 1: 
+			add_to_stat("smg_shots", 1); break;
+		case 2: 
+			add_to_stat("shotgun_shots", 1); break;
+	}
 
 	for(int i = 0; i < ((players[local_player_id].weapon == WEAPON_SHOTGUN) ? 8 : 1); i++) {
 		float o[3] = {players[local_player_id].orientation.x, players[local_player_id].orientation.y,
