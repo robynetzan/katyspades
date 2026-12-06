@@ -22,6 +22,7 @@
     X(deaths_holding_rifle, "Deaths while holding rifle", "Deaths") \
     X(deaths_holding_smg, "Deaths while holding SMG", "Deaths") \
     X(deaths_holding_shotgun, "Deaths while holding shotgun", "Deaths") \
+    X(damage_fall, "Fall damage taken", "Deaths")\
     \
     /* Kills */ \
     X(kills_total, "Total kills", "Kills") \

@@ -1048,7 +1048,9 @@ int player_move(struct Player* p, float fsynctics, int id) {
 
 	// move player and perform simple physics (gravity, momentum, friction)
 	if(p->physics.jump) {
-		add_to_stat("jumps", 1);
+		if(local) {
+			add_to_stat("jumps", 1);
+		}
 		sound_create(local ? SOUND_LOCAL : SOUND_WORLD, p->physics.wade ? &sound_jump_water : &sound_jump, p->pos.x,
 					 63.0F - p->pos.z, p->pos.y);
 		p->physics.jump = 0;
@@ -1112,6 +1114,9 @@ int player_move(struct Player* p, float fsynctics, int id) {
 			f2 -= FALL_DAMAGE_VELOCITY;
 			ret = f2 * f2 * FALL_DAMAGE_SCALAR;
 			sound_create(local ? SOUND_LOCAL : SOUND_WORLD, &sound_hurt_fall, p->pos.x, 63.0F - p->pos.z, p->pos.y);
+			if(local) {
+				add_to_stat("damage_fall", (ret<=100 ? ret : 100));
+			}
 		} else {
 			sound_create(local ? SOUND_LOCAL : SOUND_WORLD, p->physics.wade ? &sound_land_water : &sound_land, p->pos.x,
 						 63.0F - p->pos.z, p->pos.y);
@@ -1139,6 +1144,9 @@ int player_move(struct Player* p, float fsynctics, int id) {
 			p->sound.feet_started = window_time();
 		}
 		if(window_time() - p->sound.feet_started_cycle > (p->input.keys.sprint ? (0.5F / 1.3F) : 0.5F)) {
+			if(local) {
+				add_to_stat("steps", 1);
+			}
 			p->sound.feet_started_cycle = window_time();
 			p->sound.feet_cylce = !p->sound.feet_cylce;
 		}
