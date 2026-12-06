@@ -3310,31 +3310,51 @@ static void hud_stats_render(mu_Context* ctx, float scalex, float scaley) {
             right_padding = 0;
         }
 
-        const char* current_category = "";
+		const char* current_category = "";
 
-        #define X(name, display, category) \
-            { \
-                if (strcmp(current_category, category) != 0) { \
-                    current_category = category; \
-                    int category_widths[] = {left_padding, table_width, right_padding}; \
-                    mu_layout_row(ctx, 3, category_widths, 24); \
-                    mu_label(ctx, ""); \
-                    mu_label(ctx, category); \
-                    mu_label(ctx, ""); \
-                } \
-                int stat_widths[] = {left_padding, name_column_width, value_column_width, right_padding}; \
-                mu_layout_row(ctx, 4, stat_widths, 18); \
-                mu_label(ctx, ""); \
-                mu_label(ctx, display); \
-                char value[32]; \
-                snprintf(value, sizeof(value), "%d", stats.name); \
-                mu_label(ctx, value); \
-                mu_label(ctx, ""); \
-            }
+		#define X(name, display, category) \
+		    { \
+		        if (strcmp(current_category, category) != 0) { \
+		            current_category = category; \
+		            \
+		            int category_widths[] = {left_padding, table_width, right_padding}; \
+		            mu_layout_row(ctx, 3, category_widths, 26); \
+		            mu_label(ctx, ""); \
+		            \
+		            mu_Rect header = mu_layout_next(ctx); \
+		            \
+					mu_draw_rect(ctx, header, mu_color(45, 35, 85, 255));\
+					mu_Color border_color = mu_color(110, 85, 190, 255);\
+					mu_draw_rect(ctx, mu_rect(header.x, header.y, header.w, 1), border_color);\
+					mu_draw_rect(ctx, mu_rect(header.x, header.y + header.h - 1, header.w, 1), border_color);\
+					mu_draw_rect(ctx, mu_rect(header.x, header.y, 1, header.h), border_color);\
+					mu_draw_rect(ctx, mu_rect(header.x + header.w - 1, header.y, 1, header.h), border_color);\
+		            \
+		            mu_draw_text( \
+					    ctx,\
+					    ctx->style->font,\
+					    category,\
+					    (int)strlen(category),\
+					    mu_vec2(header.x + 8, header.y + 5),\
+					    mu_color(255, 255, 255, 255) \
+					); \
+		            \
+		            mu_label(ctx, ""); \
+		        } \
+		        \
+		        int stat_widths[] = {left_padding, name_column_width, value_column_width, right_padding}; \
+		        mu_layout_row(ctx, 4, stat_widths, 18); \
+		        mu_label(ctx, ""); \
+		        mu_label(ctx, display); \
+		        char value[32]; \
+		        snprintf(value, sizeof(value), "%d", stats.name); \
+		        mu_label(ctx, value); \
+		        mu_label(ctx, ""); \
+		    }
 
-        STAT_LIST
+		STAT_LIST
 
-        #undef X
+		#undef X
 
         mu_end_panel(ctx);
         mu_end_window(ctx);
